@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMI Calculator</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter Font -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f7;
+        }
+        /* Custom styling for range inputs to mimic the design aesthetics */
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #dc2626;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+        input[type=range]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            background: #dc2626;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+        input[type=range] {
+            height: 4px;
+            background: #fecaca;
+            border-radius: 5px;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        /* Style for the active radio button */
+        input[type="radio"]:checked {
+            accent-color: #dc2626;
+        }
+        .constraint-warning {
+            color: #dc2626;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-6xl mx-auto shadow-xl rounded-xl bg-white overflow-hidden">
+        <!-- Top Navigation Bar (Red) -->
+        <header class="bg-[#dc2626] text-white">
+            <nav class="flex text-sm sm:text-base font-semibold">
+                <a href="#" id="homeLoanTab" data-loan-type="home" class="loan-tab px-3 py-3 md:px-6 md:py-4 border-b-4 border-white bg-[#cc2222]">Home Loan</a>
+                <a href="#" id="personalLoanTab" data-loan-type="personal" class="loan-tab px-3 py-3 md:px-6 md:py-4 opacity-75 hover:opacity-100">Personal Loan</a>
+                <a href="#" id="propertyLoanTab" data-loan-type="property" class="loan-tab px-3 py-3 md:px-6 md:py-4 opacity-75 hover:opacity-100">LAP</a>
+                <a href="#" id="businessLoanTab" data-loan-type="business" class="loan-tab px-3 py-3 md:px-6 md:py-4 opacity-75 hover:opacity-100">Business Loan</a>
+            </nav>
+        </header>
+
+        <!-- Main Calculator Content -->
+        <main class="p-6 md:p-10 lg:grid lg:grid-cols-3 lg:gap-10">
+            <!-- Input Form Section (Left & Center Columns) -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Income Type Selector -->
+                <div class="flex items-center space-x-8 text-gray-700">
+                    <label class="text-sm font-semibold">Income Type</label>
+                    <div class="flex items-center space-x-6">
+                        <label class="flex items-center space-x-2 cursor-pointer">
+                            <input type="radio" name="incomeType" value="salaried" class="w-4 h-4" checked>
+                            <span>Salaried</span>
+                        </label>
+                        <label class="flex items-center space-x-2 cursor-pointer">
+                            <input type="radio" name="incomeType" value="senp" class="w-4 h-4">
+                            <span>Self-Employed Non-Professional (SENP)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Input Fields (Loan Amount, Monthly Income, etc.) -->
+                <div class="space-y-8">
+                    <!-- Loan Amount Row -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <label for="loanAmount" class="block text-gray-700 font-medium mb-2">Loan Amount</label>
+                            <div class="flex items-center space-x-3">
+                                <input type="range" id="loanAmountRange" min="500000" max="100000000000" step="10000" value="500000" class="flex-grow">
+                                <div class="flex items-center border border-gray-300 rounded-lg overflow-hidden w-36">
+                                    <span class="bg-gray-100 p-2 text-gray-500">₹</span>
+                                    <input type="number" id="loanAmount" value="500000" max="100000000000" class="p-2 w-full focus:outline-none text-right">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Age and Interest Rate Row -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <label for="applicantAge" class="block text-gray-700 font-medium mb-2">Applicant Age (years)</label>
+                            <div class="flex items-center space-x-3">
+                                <input type="range" id="applicantAgeRange" min="18" max="70" step="1" value="25" class="flex-grow">
+                                <div class="flex items-center border border-gray-300 rounded-lg overflow-hidden w-20">
+                                    <input type="number" id="applicantAge" value="25" min="18" max="70" class="p-2 w-full focus:outline-none text-right">
+                                </div>
+                            </div>
+                            <div id="ageConstraintMessage" class="constraint-warning text-xs mt-1 hidden"></div>
+                        </div>
+                        
+                        <div>
+                            <label for="interestRate" class="block text-gray-700 font-medium mb-2">Annual Interest Rate (%)</label>
+                            <div class="flex items-center space-x-3">
+                                <input type="range" id="interestRateRange" min="0" max="25" step="0.1" value="8.5" class="flex-grow">
+                                <div class="flex items-center border border-gray-300 rounded-lg overflow-hidden w-28">
+                                    <input type="number" id="interestRate" value="8.5" min="0" max="25" step="0.1" class="p-2 w-full focus:outline-none text-right">
+                                    <span class="bg-gray-100 p-2 text-gray-500">%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tenure Row -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <label for="loanTenure" class="block text-gray-700 font-medium mb-2">Tenure (years)</label>
+                            <div class="flex items-center space-x-3">
+                                <input type="range" id="loanTenureRange" min="1" max="30" step="1" value="20" class="flex-grow">
+                                <div class="flex items-center border border-gray-300 rounded-lg overflow-hidden w-20">
+                                    <input type="number" id="loanTenure" value="20" min="1" max="30" class="p-2 w-full focus:outline-none text-right">
+                                </div>
+                            </div>
+                            <div id="tenureConstraintMessage" class="constraint-warning text-xs mt-1 hidden"></div>
+                        </div>
+                        
+                        <!-- Calculate Button -->
+                        <div class="flex items-end">
+                            <button id="calculateBtn" 
+                                    class="w-full bg-[#dc2626] hover:bg-[#b91c1c] text-white font-semibold py-3 rounded-lg shadow-md transition duration-200 flex items-center justify-center space-x-2">
+                                <span>Calculate EMI</span>
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Output Panel Section (Right Column) -->
+            <div class="lg:col-span-1 mt-8 lg:mt-0 space-y-4">
+                <!-- Monthly EMI Output -->
+                <div class="bg-red-50 p-4 rounded-xl flex justify-between items-center text-gray-800">
+                    <span class="font-medium text-sm md:text-base">Monthly EMI</span>
+                    <span id="outputEmi" class="font-bold text-lg md:text-xl text-right">₹ 0.00</span>
+                </div>
+
+                <!-- Total Interest Payable Output -->
+                <div class="p-4 rounded-xl flex justify-between items-center border-b border-gray-200 text-gray-800">
+                    <span class="font-medium text-sm md:text-base">Total Interest Payable</span>
+                    <span id="outputInterest" class="font-bold text-right">₹ 0.00</span>
+                </div>
+
+                <!-- Total Payment Output -->
+                <div class="p-4 rounded-xl flex justify-between items-center text-gray-800">
+                    <span class="font-medium text-sm md:text-base">Total Payment (Principal + Interest)</span>
+                    <span id="outputTotal" class="font-bold text-right">₹ 0.00</span>
+                </div>
+
+                <!-- Disclaimer Box -->
+                <div class="bg-blue-50 border-l-4 border-blue-400 text-blue-800 p-4 rounded-lg mt-6">
+                    <p class="text-xs italic">
+                        *Loan eligibility depends on multiple factors including credit score and financial history.
+                    </p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DOM Element References ---
+            const loanAmountInput = document.getElementById('loanAmount');
+            const loanAmountRange = document.getElementById('loanAmountRange');
+            const interestRateInput = document.getElementById('interestRate');
+            const interestRateRange = document.getElementById('interestRateRange');
+            const loanTenureInput = document.getElementById('loanTenure');
+            const loanTenureRange = document.getElementById('loanTenureRange');
+            const applicantAgeInput = document.getElementById('applicantAge');
+            const applicantAgeRange = document.getElementById('applicantAgeRange');
+            const calculateBtn = document.getElementById('calculateBtn');
+            
+            const outputEmi = document.getElementById('outputEmi');
+            const outputInterest = document.getElementById('outputInterest');
+            const outputTotal = document.getElementById('outputTotal');
+            
+            const ageConstraintMessage = document.getElementById('ageConstraintMessage');
+            const tenureConstraintMessage = document.getElementById('tenureConstraintMessage');
+            
+            // --- Current State ---
+            let currentLoanType = 'home';
+            let currentIncomeType = 'salaried';
+            
+            // --- Loan Type Constraints (Updated for LAP with income type specific constraints) ---
+            const LOAN_CONSTRAINTS = {
+                'home': { 
+                    maxAmount: 100000000000, 
+                    maxTenure: 30, 
+                    defaultRate: 8.5, 
+                    defaultAmount: 500000, 
+                    defaultTenure: 20,
+                    defaultAge: 25,
+                    minAge: 18,
+                    maxAge: 70,
+                    maxAgePlusTenure: 70
+                },
+                'personal': { 
+                    maxAmount: 100000000000, 
+                    maxTenure: 7, 
+                    defaultRate: 12, 
+                    defaultAmount: 500000, 
+                    defaultTenure: 5,
+                    defaultAge: 25,
+                    minAge: 18,
+                    maxAge: 70,
+                    maxAgePlusTenure: 70
+                },
+                'property': { 
+                    maxAmount: 100000000000, 
+                    maxTenure: 25,  // LAP: 25 years
+                    defaultRate: 9.5, 
+                    defaultAmount: 500000, 
+                    defaultTenure: 20,
+                    // These will be overridden based on income type
+                    defaultAge: 25,
+                    minAge: 18,
+                    maxAge: 70,
+                    maxAgePlusTenure: 70
+                },
+                'business': { 
+                    maxAmount: 100000000000, 
+                    maxTenure: 10, 
+                    defaultRate: 14, 
+                    defaultAmount: 500000, 
+                    defaultTenure: 7,
+                    defaultAge: 25,
+                    minAge: 20,
+                    maxAge: 80,
+                    maxAgePlusTenure: 80
+                },
+            };
+            
+            // LAP specific constraints based on income type
+            const LAP_CONSTRAINTS = {
+                'salaried': {
+                    minAge: 18,
+                    maxAge: 69, // Cannot be exactly 70
+                    maxAgePlusTenure: 70,
+                    maxTenure: 25
+                },
+                'senp': {
+                    minAge: 20,
+                    maxAge: 79, // Cannot be exactly 80
+                    maxAgePlusTenure: 80,
+                    maxTenure: 25
+                }
+            };
+
+            // --- Utility Functions ---
+
+            function formatCurrency(amount) {
+                if (typeof amount !== 'number' || isNaN(amount)) {
+                    return '₹ 0.00';
+                }
+                const formatted = amount.toLocaleString('en-IN', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+                return '₹ ' + formatted;
+            }
+            
+            function getCurrentConstraints() {
+                const constraints = {...LOAN_CONSTRAINTS[currentLoanType]};
+                
+                // Override for LAP based on income type
+                if (currentLoanType === 'property') {
+                    const lapConstraints = LAP_CONSTRAINTS[currentIncomeType];
+                    constraints.minAge = lapConstraints.minAge;
+                    constraints.maxAge = lapConstraints.maxAge;
+                    constraints.maxAgePlusTenure = lapConstraints.maxAgePlusTenure;
+                    constraints.maxTenure = lapConstraints.maxTenure;
+                }
+                
+                return constraints;
+            }
+            
+            function validateAgeTenureConstraints() {
+                const constraints = getCurrentConstraints();
+                const age = parseFloat(applicantAgeInput.value) || 0;
+                const tenure = parseFloat(loanTenureInput.value) || 0;
+                
+                // Clear previous messages
+                ageConstraintMessage.classList.add('hidden');
+                tenureConstraintMessage.classList.add('hidden');
+                
+                let isValid = true;
+                
+                // Age validation
+                if (age < constraints.minAge) {
+                    ageConstraintMessage.textContent = `Minimum age is ${constraints.minAge} years`;
+                    ageConstraintMessage.classList.remove('hidden');
+                    isValid = false;
+                } else if (age > constraints.maxAge) {
+                    ageConstraintMessage.textContent = `Maximum age is ${constraints.maxAge} years`;
+                    ageConstraintMessage.classList.remove('hidden');
+                    isValid = false;
+                }
+                
+                // Age + Tenure validation
+                if ((age + tenure) > constraints.maxAgePlusTenure) {
+                    tenureConstraintMessage.textContent = `Age + Tenure cannot exceed ${constraints.maxAgePlusTenure} years`;
+                    tenureConstraintMessage.classList.remove('hidden');
+                    isValid = false;
+                }
+                
+                return isValid;
+            }
+
+            function calculateEMI() {
+                // Validate constraints first
+                if (!validateAgeTenureConstraints()) {
+                    outputEmi.textContent = formatCurrency(0);
+                    outputInterest.textContent = formatCurrency(0);
+                    outputTotal.textContent = formatCurrency(0);
+                    return;
+                }
+                
+                // Get values for calculation
+                const P = parseFloat(loanAmountInput.value) || 0;
+                const R = parseFloat(interestRateInput.value) || 0;
+                const T = parseFloat(loanTenureInput.value) || 0;
+                
+                // EMI requires P >= 500000 (minimum) and T > 0
+                if (P < 500000 || T <= 0 || R < 0) {
+                    outputEmi.textContent = formatCurrency(0);
+                    outputInterest.textContent = formatCurrency(0);
+                    outputTotal.textContent = formatCurrency(0);
+                    return;
+                }
+
+                // Convert annual percentage rate to monthly rate (r)
+                const r = R / 1200; 
+                // Total number of payments (n)
+                const n = T * 12;
+
+                let emi = 0;
+                let totalPayment = 0;
+                let totalInterest = 0;
+
+                if (r === 0) {
+                    // Simple interest case (0% rate)
+                    emi = P / n;
+                    totalPayment = P;
+                    totalInterest = 0;
+                } else {
+                    // EMI Formula: EMI = P * r * (1 + r)^n / ((1 + r)^n - 1)
+                    const powerFactor = Math.pow((1 + r), n);
+                    emi = P * r * powerFactor / (powerFactor - 1);
+                    totalPayment = emi * n;
+                    totalInterest = totalPayment - P;
+                }
+
+                // Round values and update UI
+                outputEmi.textContent = formatCurrency(Math.round(emi));
+                outputTotal.textContent = formatCurrency(Math.round(totalPayment));
+                outputInterest.textContent = formatCurrency(Math.round(totalInterest));
+            }
+
+            // --- Event Handlers for Slider and Input Sync ---
+
+            function syncInputs(rangeInput, numInput, isAge = false, isTenure = false) {
+                // 1. Range to Number sync
+                rangeInput.addEventListener('input', () => {
+                    numInput.value = rangeInput.value;
+                    
+                    // Validate constraints for age or tenure changes
+                    if (isAge || isTenure) {
+                        validateAgeTenureConstraints();
+                    }
+                    
+                    calculateEMI();
+                });
+                
+                // 2. Handle focus to clear the default value for clean typing
+                numInput.addEventListener('focus', () => {
+                    // Don't clear if it's the default value that matches the min
+                    if (isTenure && numInput.value === '1') {
+                        // Don't clear tenure as it has min of 1
+                    } else if (numInput.value === '0') {
+                        numInput.value = '';
+                    }
+                });
+
+                // 3. Handle blur to reset to appropriate value if empty
+                numInput.addEventListener('blur', () => {
+                    if (numInput.value.trim() === '') {
+                        const constraints = getCurrentConstraints();
+                        let min = parseFloat(numInput.min) || 0;
+                        
+                        if (isAge) {
+                            min = constraints.minAge;
+                        } else if (isTenure) {
+                            min = 1;
+                        }
+                        
+                        numInput.value = min;
+                    }
+                    
+                    // Validate constraints for age or tenure changes
+                    if (isAge || isTenure) {
+                        validateAgeTenureConstraints();
+                    }
+                    
+                    calculateEMI();
+                });
+
+                // 4. Number input event (handles typing, clamping, and calculation)
+                numInput.addEventListener('input', () => {
+                    const rawValue = numInput.value.trim();
+                    let value = parseFloat(rawValue);
+                    const max = parseFloat(numInput.max);
+                    const min = parseFloat(numInput.min);
+                    
+                    // Effective value for calculation (treat empty/NaN as min)
+                    const effectiveValue = isNaN(value) ? min : value;
+                    
+                    // Clamping logic
+                    if (effectiveValue > max) {
+                        value = max;
+                        numInput.value = value;
+                    } else if (effectiveValue < min) {
+                        value = min;
+                        numInput.value = value;
+                    }
+
+                    // Update the Range Slider
+                    const rangeMin = parseFloat(rangeInput.min);
+                    const rangeMax = parseFloat(rangeInput.max);
+                    
+                    if (effectiveValue >= rangeMin && effectiveValue <= rangeMax) {
+                        rangeInput.value = effectiveValue;
+                    }
+
+                    // Validate constraints for age or tenure changes
+                    if (isAge || isTenure) {
+                        validateAgeTenureConstraints();
+                    }
+
+                    // Calculate EMI immediately during typing
+                    calculateEMI();
+                });
+            }
+
+            // --- Tab Switching Logic ---
+            const loanTabs = document.querySelectorAll('.loan-tab');
+
+            function updateLoanInputConstraints() {
+                const constraints = getCurrentConstraints();
+
+                // 1. Loan Amount
+                loanAmountInput.max = constraints.maxAmount;
+                loanAmountRange.max = constraints.maxAmount;
+                loanAmountInput.value = constraints.defaultAmount;
+                loanAmountRange.value = constraints.defaultAmount;
+                
+                // 2. Interest Rate
+                interestRateInput.value = constraints.defaultRate;
+                interestRateRange.value = constraints.defaultRate;
+                
+                // 3. Loan Tenure
+                loanTenureInput.max = constraints.maxTenure;
+                loanTenureRange.max = constraints.maxTenure;
+                loanTenureInput.value = constraints.defaultTenure;
+                loanTenureRange.value = constraints.defaultTenure;
+                
+                // 4. Applicant Age
+                applicantAgeInput.min = constraints.minAge;
+                applicantAgeRange.min = constraints.minAge;
+                applicantAgeInput.max = constraints.maxAge;
+                applicantAgeRange.max = constraints.maxAge;
+                applicantAgeInput.value = Math.min(Math.max(constraints.defaultAge, constraints.minAge), constraints.maxAge);
+                applicantAgeRange.value = Math.min(Math.max(constraints.defaultAge, constraints.minAge), constraints.maxAge);
+                
+                // Clear constraint messages
+                ageConstraintMessage.classList.add('hidden');
+                tenureConstraintMessage.classList.add('hidden');
+                
+                // Recalculate EMI
+                calculateEMI();
+            }
+
+            function changeLoanType(event) {
+                event.preventDefault();
+                const clickedTab = event.currentTarget;
+                currentLoanType = clickedTab.getAttribute('data-loan-type');
+
+                // 1. Reset all tabs styling
+                loanTabs.forEach(tab => {
+                    tab.classList.remove('border-b-4', 'border-white', 'bg-[#cc2222]');
+                    tab.classList.add('opacity-75', 'hover:opacity-100');
+                });
+
+                // 2. Apply active styling to the clicked tab
+                clickedTab.classList.add('border-b-4', 'border-white', 'bg-[#cc2222]');
+                clickedTab.classList.remove('opacity-75', 'hover:opacity-100');
+                
+                // 3. Update input constraints and values
+                updateLoanInputConstraints();
+            }
+
+            // --- Income Type Change Handler ---
+            const incomeTypeRadios = document.querySelectorAll('input[name="incomeType"]');
+            
+            incomeTypeRadios.forEach(radio => {
+                radio.addEventListener('change', (event) => {
+                    currentIncomeType = event.target.value;
+                    
+                    // Only update constraints if we're on LAP
+                    if (currentLoanType === 'property') {
+                        updateLoanInputConstraints();
+                    }
+                });
+            });
+
+            // --- Initialization ---
+
+            // Apply sync to all main input pairs with loan type context
+            syncInputs(loanAmountRange, loanAmountInput);
+            syncInputs(interestRateRange, interestRateInput);
+            syncInputs(loanTenureRange, loanTenureInput, false, true);
+            syncInputs(applicantAgeRange, applicantAgeInput, true, false);
+
+            // Attach click listeners to all loan tabs for switching logic
+            loanTabs.forEach(tab => {
+                tab.addEventListener('click', changeLoanType);
+            });
+
+            // Recalculate EMI on button click
+            calculateBtn.addEventListener('click', calculateEMI);
+
+            // Initial calculation to populate the outputs based on Home Loan defaults
+            calculateEMI();
+        });
+    </script>
+</body>
+</html>
